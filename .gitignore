@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+*.pcap
+*.pcapng
+data/raw/
+data/*.csv
+!data/sample_packets.csv
+models/*.joblib
