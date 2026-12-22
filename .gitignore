@@ -9,3 +9,4 @@ data/raw/
 data/*.csv
 !data/sample_packets.csv
 models/*.joblib
+!models/rf_core.joblib

@@ -1,54 +1,393 @@
-# Network Anomaly Detection - traffic analysis and dashboard (Role 2 and Role 4 parts)
+# Network Anomaly Detection Using Machine Learning
 
-Python project for a Computer Networks course. This part turns packet records into flows, computes flow features, and shows packets, flows and protocol statistics in a Streamlit dashboard.
+A Python implementation of an academic network-security project that combines
+packet capture parsing, bidirectional flow analysis, CIC-IDS2017 preprocessing,
+Random Forest classification, and a Streamlit dashboard.
 
-**Status:** packets, flows and statistics work. Model predictions (Role 3) are **not connected yet**, so the dashboard shows none. Nothing on screen is invented: every number comes from the loaded packet file.
+The system distinguishes two classes:
+
+- `BENIGN`: normal traffic
+- `ATTACK`: anomalous or malicious traffic in the CIC-IDS2017 binary model
+
+The supplied training subset represents DDoS and PortScan traffic.
+
+> A model prediction is evidence of an unusual traffic pattern, not proof that
+> a host or flow is malicious. This project is an academic monitoring system,
+> not a production intrusion detection or prevention system.
+
+## Team Roles and Current Status
+
+| Area | Status |
+|---|---|
+| Packet capture and packet parsing | Implemented |
+| Protocol analysis and bidirectional flows | Implemented |
+| Flow statistics and protocol summaries | Implemented |
+| CIC-IDS2017 dataset inspection | Implemented |
+| Data cleaning and train/test splitting | Implemented |
+| Random Forest training | Implemented |
+| Model evaluation and metrics | Implemented |
+| Schema-validated prediction interface | Implemented |
+| Streamlit dashboard | Implemented |
+| Live capture orchestration | Optional / not yet implemented |
+| Same-flow extractor-versus-CICFlowMeter validation | Not yet possible with the supplied CSV-only identities |
+
+## How the Project Works
+
+```text
+Packet capture or CSV data
+          |
+          v
+Packet parsing / packet records
+          |
+          v
+Protocol analysis and bidirectional flows
+          |
+          v
+Feature schema validation
+          |
+          v
+Random Forest prediction
+          |
+          v
+Streamlit packet, flow, statistics, and alert views
+```
+
+The dashboard supports packet-capture and CSV workflows. It clearly labels the
+data source and does not invent packet, flow, or model values.
+
+## Documentation
+
+- [Feature schema](feature_schema.json)
+- [Compatibility table](docs/compatibility_table.md)
+- [Flow-definition note](docs/flow_definition_note.md)
+- [Detailed core model report](docs/model_report_core.md)
+- [Role 3 results summary](docs/results.md)
+- [Machine-readable metrics](docs/metrics.json)
+- [Role 4 handoff](docs/role4_handoff.md)
+- [Demo script](docs/demo_script.md)
+- [CIC-IDS2017 column inventory](docs/cicids2017_columns.txt)
+
+## Repository Structure
+
+```text
+network-anomaly-detection/
+├── dashboard/
+│   └── app.py                  # Streamlit dashboard
+├── data/
+│   ├── raw/                    # CIC-IDS2017 CSV input, excluded from Git
+│   └── sample_packets.csv      # Bundled sample packet records
+├── docs/
+│   ├── compatibility_table.md
+│   ├── flow_definition_note.md
+│   ├── model_report_core.md
+│   ├── metrics.json
+│   ├── results.md
+│   └── demo_script.md
+├── ml/
+│   ├── inspect_data.py         # Dataset profiling
+│   ├── preprocess.py           # Cleaning and train/test splitting
+│   ├── train.py                # Random Forest pipeline training
+│   ├── evaluate.py             # Metrics and report generation
+│   └── predict.py              # Schema-validated inference
+├── models/
+│   └── rf_core.joblib          # Saved core Random Forest model
+├── packet_capture/
+│   ├── capture.py
+│   └── packet_reader.py
+├── traffic_analysis/
+│   ├── packet_parser.py
+│   ├── flow_key.py
+│   ├── flow_extractor.py
+│   ├── protocol_summary.py
+│   └── schema.py
+├── tests/
+├── feature_schema.json
+├── requirements.txt
+└── README.md
+```
+
+## Requirements
+
+- Python 3.11 or newer
+- Scapy
+- Pandas
+- NumPy
+- scikit-learn
+- Streamlit
+- Plotly
+- Joblib
+- Pytest
+
+Install the full dependency set:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
 ## Setup
-Python 3.11 or newer.
-```
-pip install -r requirements.txt
+
+### Windows PowerShell
+
+```powershell
+cd "C:\Users\Fatima Jawad\Desktop\network-anomaly-detection"
+
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-## Run the tests
-```
-python -m pytest -q
-```
-Expected: all tests pass (48 at the time of writing).
+### Linux or macOS
 
-## Run the dashboard
+```bash
+cd network-anomaly-detection
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Run the Dashboard
+
 From the project root:
-```
+
+```bash
 python -m streamlit run dashboard/app.py
 ```
-It opens at http://localhost:8501 with the bundled **sample data** (`sample_packets.csv`, 1,500 real packets). Use the sidebar to upload another packet CSV in the same format (see `docs/packet_record_spec.md` from Role 1).
 
-Expected on the sample: Packets 1,500; Flows 105; Capture length 10.7 s.
+The dashboard opens at `http://localhost:8501`. It uses the bundled sample
+packet data initially and allows uploading another packet CSV with the
+documented packet-record format.
 
-## Use the flow extractor in code
+Every dashboard value comes from loaded packet/flow data or the model. Source
+metadata and empty states are displayed explicitly.
+
+## Dataset Setup
+
+Place CIC-IDS2017 CSV files in `data/raw/`. The preprocessing module loads every
+`.csv` file in that directory and combines them.
+
+The raw data requires columns including `Label`, `Flow Duration`, and the
+selected feature names. Exact model features are defined in
+[feature_schema.json](feature_schema.json) and
+[ml/preprocess.py](ml/preprocess.py).
+
+Capture files and raw CIC-IDS2017 CSV files are excluded from Git. Capture only
+traffic you own or are authorized to inspect.
+
+## Inspect and Preprocess Data
+
+```bash
+python -m ml.inspect_data
+python -m ml.preprocess
+```
+
+Inspection reports row counts, label distributions, missing values, infinities,
+duplicates, constant columns, and negative values. It writes the detected
+feature inventory to `docs/cicids2017_columns.txt`.
+
+The preprocessing pipeline:
+
+1. Removes whitespace from CSV column names
+2. Converts infinite values to `NaN`
+3. Removes negative flow durations
+4. Removes negative selected-feature values
+5. Removes duplicate rows
+6. Maps `BENIGN` to class `0` and attacks to class `1`
+7. Uses a stratified 80/20 split with seed `42`
+
+Median imputation is learned from training rows only and stored inside the
+scikit-learn pipeline.
+
+## Read a Packet Capture
+
+```bash
+python -m packet_capture.packet_reader my_capture.pcapng --out data/sample_packets.csv
+```
+
+Limit parsing during testing:
+
+```bash
+python -m packet_capture.packet_reader my_capture.pcapng --max-packets 100
+```
+
+The packet reader streams `.pcap` and `.pcapng` files, extracts observable
+headers and DNS metadata, handles IPv4/IPv6, TCP/UDP/ICMP, and non-IP packets,
+and does not crash on malformed packets.
+
+## Flow Analysis
+
+Use the Role 2 flow modules directly:
+
 ```python
 import pandas as pd
 from traffic_analysis.flow_extractor import build_flows, compute_features
 from traffic_analysis.protocol_summary import protocol_summary
 
-packets = pd.read_csv("sample_packets.csv")
+packets = pd.read_csv("data/sample_packets.csv")
 flows = compute_features(build_flows(packets))
-stats = protocol_summary(packets, flows_df=flows)
+statistics = protocol_summary(packets, flows_df=flows)
 ```
 
-## Project layout
-```
-traffic_analysis/   packet_parser.py, flow_key.py, flow_extractor.py, protocol_summary.py, schema.py
-dashboard/          app.py
-tests/              parser, flow extractor, protocol summary, schema tests
-docs/               flow_definition_note.md, compatibility_table.md, demo_script.md
-feature_schema.json ordered feature names, units, formulas (draft v0.1)
-sample_packets.csv  sample data from Role 1 (real capture, labelled sample)
+The flow implementation supports:
+
+- Canonical bidirectional flow keys
+- Forward direction based on the first packet
+- Idle and active timeout behavior
+- FIN, RST, and capture-end reasons
+- Packet counts, byte counts, duration, IAT, and TCP flag statistics
+- Protocol, talker, port, and time-based summaries
+
+The exact behavior is documented in
+[the flow-definition note](docs/flow_definition_note.md).
+
+## Train a Model
+
+The default model uses 13 core features:
+
+```bash
+python -m ml.train
 ```
 
-## Important limits
-- Sample data only. This is not a live capture.
-- Flows use our own definition (see `docs/flow_definition_note.md`). Features were checked against CICIDS2017's CSV for units and formulas, but **not yet on the same flows**, so equality with CICFlowMeter is not claimed (see `docs/compatibility_table.md`).
-- Size features need `payload_length`, which the packet record does not have yet. They are not implemented.
-- A model flag (when added) is evidence of unusual traffic, not proof of an attack. Encrypted (HTTPS) content is not inspected.
-- Only capture traffic on networks you own or are authorised to inspect.
+Available feature sets:
+
+| Name | Feature configuration |
+|---|---|
+| `core` | 13 core flow features |
+| `core_flags` | Core features plus five TCP flag fields |
+| `core_port` | Core features plus destination port |
+
+Flag fields and destination port are experimental and are not assumptions
+about CICFlowMeter behavior.
+
+```bash
+python -m ml.train --feature-set core_flags
+python -m ml.train --feature-set core_port
+```
+
+The fitted imputer and Random Forest pipeline are saved together in
+`models/rf_<feature-set>.joblib`.
+
+## Evaluate a Model
+
+```bash
+python -m ml.evaluate
+```
+
+For another feature set:
+
+```bash
+python -m ml.evaluate --feature-set core_flags
+```
+
+Evaluation outputs precision, recall, F1, confusion matrix, ROC AUC,
+per-label detection rates, feature importances, a Markdown report, and
+machine-readable metrics.
+
+## Included Core Model Results
+
+The included model was evaluated on 56,753 held-out rows:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 99.66% |
+| BENIGN precision | 99.65% |
+| BENIGN recall | 99.72% |
+| ATTACK precision | 99.66% |
+| ATTACK recall | 99.58% |
+| ROC AUC | 99.99% |
+| Benign false-positive rate | 0.2824% |
+| DDoS detection rate | 99.79% |
+| PortScan detection rate | 84.20% |
+
+See [the detailed model report](docs/model_report_core.md). These metrics apply
+to the supplied CIC-IDS2017 data and are not a guarantee of performance on
+another network.
+
+## Predict from Flow Data
+
+Create a CSV containing exactly the feature columns required by the selected
+model. Feature order must match the saved model. An optional `flow_id` column is
+preserved in the output:
+
+```bash
+python -m ml.predict --input data/flows.csv --output data/predictions.csv
+```
+
+Predict with another trained feature set:
+
+```bash
+python -m ml.predict --input data/flows.csv --feature-set core_flags
+```
+
+Change the cutoff from the default `0.5`:
+
+```bash
+python -m ml.predict --input data/flows.csv --threshold 0.5
+```
+
+The output includes `predicted_label`, `model_score`, `anomaly_score`,
+`is_flagged`, `threshold`, model metadata, top feature details, and status.
+`model_score` is a share of Random Forest trees voting for the ATTACK class,
+not a calibrated risk percentage.
+
+Prediction rejects missing, extra, duplicated, non-numeric, incorrectly ordered,
+or empty flow inputs.
+
+## Feature Compatibility
+
+CIC-IDS2017 flow CSV files were generated by CICFlowMeter, while custom Role 2
+flows use independently implemented definitions. A model may receive comparable
+names but materially different values if formulas or units differ.
+
+[The compatibility table](docs/compatibility_table.md) records:
+
+- Dataset and extractor features
+- Units
+- Match, differs, and not-reproducible statuses
+- Data-hygiene observations
+- Remaining verification work
+
+The table does not claim row-by-row extractor/CICFlowMeter equivalence until
+matching flows can be compared from a PCAP and flow identifiers.
+
+## Run Tests
+
+```bash
+python -m pytest
+```
+
+Focused tests:
+
+```bash
+python -m pytest tests/test_packet_reader.py
+python -m pytest tests/test_preprocess.py
+python -m pytest tests/test_model.py
+python -m pytest tests/test_flow_extractor.py
+python -m pytest tests/test_protocol_summary.py
+python -m pytest tests/test_schema.py
+```
+
+## Limitations
+
+- Only DDoS and PortScan attack data are included
+- Dataset scores do not represent a real-world deployment baseline
+- The model has not been validated on arbitrary captures
+- Custom flow definitions may differ from CICFlowMeter
+- Live capture is optional and may require elevated privileges
+- Captures may contain private or sensitive network information
+- A prediction does not prove malicious activity
+
+## Responsible Use
+
+Capture only traffic you own or are authorized to inspect. Do not inspect
+encrypted HTTPS application content. This project demonstrates observable
+packet metadata, flow behavior, and machine-learning classification in an
+academic context.
+
+## License
+
+No license is currently specified. A license should be added before reuse or
+distribution outside the project team.

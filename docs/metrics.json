@@ -1,0 +1,104 @@
+{
+  "model_name": "RandomForestClassifier",
+  "model_version": "2026-12-22T18:37:24+00:00",
+  "feature_set": "core",
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Flow Packets/s",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Mean",
+    "Bwd IAT Mean",
+    "Down/Up Ratio"
+  ],
+  "n_train": 227012,
+  "n_test": 56753,
+  "test_size": 0.2,
+  "split_seed": 42,
+  "classes": [
+    "BENIGN",
+    "ATTACK"
+  ],
+  "classification_report": {
+    "BENIGN": {
+      "precision": 0.9964965776754144,
+      "recall": 0.9971758748295787,
+      "f1-score": 0.9968361105252056,
+      "support": 30806.0
+    },
+    "ATTACK": {
+      "precision": 0.9966442953020134,
+      "recall": 0.9958376690946931,
+      "f1-score": 0.9962408189231392,
+      "support": 25947.0
+    },
+    "accuracy": 0.9965640582876676,
+    "macro avg": {
+      "precision": 0.9965704364887139,
+      "recall": 0.9965067719621359,
+      "f1-score": 0.9965384647241724,
+      "support": 56753.0
+    },
+    "weighted avg": {
+      "precision": 0.9965641129468074,
+      "recall": 0.9965640582876676,
+      "f1-score": 0.9965639481514312,
+      "support": 56753.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      30719,
+      87
+    ],
+    [
+      108,
+      25839
+    ]
+  ],
+  "roc_auc": 0.9998583927147514,
+  "threshold": 0.5,
+  "per_original_label": [
+    {
+      "type": "BENIGN",
+      "test_rows": 30806,
+      "metric": "false-positive rate",
+      "value": 0.0028241251704213466
+    },
+    {
+      "type": "DDoS",
+      "test_rows": 25599,
+      "metric": "detection rate",
+      "value": 0.9979296066252588
+    },
+    {
+      "type": "PortScan",
+      "test_rows": 348,
+      "metric": "detection rate",
+      "value": 0.8419540229885057
+    }
+  ],
+  "feature_importances": {
+    "Total Fwd Packets": 0.18505255769740947,
+    "Fwd IAT Mean": 0.1610423113612164,
+    "Total Backward Packets": 0.14801251458964065,
+    "Bwd IAT Mean": 0.12701898760783276,
+    "Bwd Packets/s": 0.10590129722531591,
+    "Flow IAT Std": 0.05589679360984946,
+    "Flow IAT Max": 0.05039309172316393,
+    "Flow Duration": 0.04371946449845418,
+    "Down/Up Ratio": 0.03307321459546493,
+    "Flow IAT Mean": 0.02566157897241923,
+    "Fwd Packets/s": 0.022233130180921,
+    "Flow IAT Min": 0.021861595894803198,
+    "Flow Packets/s": 0.02013346204350889
+  },
+  "sklearn_version": "1.9.1",
+  "trained_at": "2026-12-22T18:37:24+00:00"
+}

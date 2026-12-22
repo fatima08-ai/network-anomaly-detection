@@ -11,6 +11,7 @@ when the packet does not carry that information):
     dst_ip           str    nullable
     protocol         str    "TCP" | "UDP" | "ICMP" | "OTHER"
     length           int    size of the captured frame in bytes (see note below)
+    payload_length   int    application payload bytes after the IP and transport headers
     src_port         int    nullable  (None for ICMP / non-TCP/UDP)
     dst_port         int    nullable
     tcp_flags        str    nullable  (Scapy letters, e.g. "S", "SA", "A", "FA")
@@ -42,6 +43,7 @@ PACKET_FIELDS: list[str] = [
     "dst_ip",
     "protocol",
     "length",
+    "payload_length",
     "src_port",
     "dst_port",
     "tcp_flags",
@@ -50,6 +52,21 @@ PACKET_FIELDS: list[str] = [
 ]
 
 PacketRecord = dict[str, Any]
+
+
+def _payload_length(pkt) -> int:
+    """Return transport/application payload bytes, excluding network headers."""
+    if pkt.haslayer(ICMP):
+        return len(bytes(pkt[ICMP].payload))
+    if pkt.haslayer(TCP):
+        return len(bytes(pkt[TCP].payload))
+    if pkt.haslayer(UDP):
+        return len(bytes(pkt[UDP].payload))
+    if pkt.haslayer(IP):
+        return len(bytes(pkt[IP].payload))
+    if pkt.haslayer(IPv6):
+        return len(bytes(pkt[IPv6].payload))
+    return 0
 
 
 def packet_to_record(pkt) -> PacketRecord:
@@ -61,6 +78,7 @@ def packet_to_record(pkt) -> PacketRecord:
     record: PacketRecord = {field: None for field in PACKET_FIELDS}
     record["timestamp"] = float(pkt.time)
     record["length"] = len(pkt)
+    record["payload_length"] = _payload_length(pkt)
     record["protocol"] = "OTHER"
 
     # --- Network layer (IP addressing) -------------------------------------
@@ -151,6 +169,7 @@ def records_to_dataframe(records: list[PacketRecord]) -> pd.DataFrame:
         {
             "timestamp": "float64",
             "length": "int64",
+            "payload_length": "int64",
             "src_port": "Int64",
             "dst_port": "Int64",
             "dns_is_response": "boolean",

@@ -53,6 +53,7 @@ def test_tcp_syn(tmp_path):
     assert rec["tcp_flags"] == "S"
     assert rec["dns_query"] is None
     assert rec["length"] == len(pkt)
+    assert rec["payload_length"] == 0
 
 
 def test_tcp_syn_ack_flags(tmp_path):
@@ -94,6 +95,7 @@ def test_udp_non_dns_has_no_dns_fields(tmp_path):
     rec = _roundtrip(pkt, tmp_path)
 
     assert rec["protocol"] == "UDP"
+    assert rec["payload_length"] == 5
     assert rec["dns_query"] is None
     assert rec["dns_is_response"] is None
 
