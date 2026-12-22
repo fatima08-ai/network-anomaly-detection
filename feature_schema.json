@@ -1,0 +1,198 @@
+{
+  "schema_version": "0.1-draft",
+  "status": "DRAFT for review by Role 3 (owner) and Role 2 (co-reviewer). Not frozen.",
+  "owner": "Role 3 (proposed)",
+  "time_unit": "microseconds",
+  "flow_definition": {
+    "key": "(IP, port) endpoint pair + protocol, canonical so A->B and B->A are one flow",
+    "forward_direction": "direction of the first packet seen in the flow",
+    "idle_timeout_seconds": 60,
+    "active_timeout_seconds": 120,
+    "timeout_status": "provisional, to be checked against the dataset",
+    "end_reasons": [
+      "fin",
+      "rst",
+      "idle_timeout",
+      "active_timeout",
+      "end_of_capture"
+    ],
+    "flag_counting": "packets with the flag set, both directions",
+    "flags_input": "letters (S, A, F, R, P, U) from Role 1"
+  },
+  "features": [
+    {
+      "position": 1,
+      "name": "Flow Duration",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "last packet time - first packet time, x 1,000,000",
+      "edge_case": "none; 1-packet flow gives 0",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 2,
+      "name": "Total Fwd Packets",
+      "type": "int",
+      "unit": "packets",
+      "formula": "count of packets in the forward direction",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 3,
+      "name": "Total Backward Packets",
+      "type": "int",
+      "unit": "packets",
+      "formula": "count of packets in the backward direction",
+      "edge_case": "0 if no reply seen",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 4,
+      "name": "Flow Packets/s",
+      "type": "float",
+      "unit": "packets/second",
+      "formula": "(fwd + bwd packets) / (Flow Duration / 1,000,000)",
+      "edge_case": "0.0 if duration is 0 (placeholder, not a real rate)",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 5,
+      "name": "Fwd Packets/s",
+      "type": "float",
+      "unit": "packets/second",
+      "formula": "fwd packets / (Flow Duration / 1,000,000)",
+      "edge_case": "0.0 if duration is 0 (placeholder)",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 6,
+      "name": "Bwd Packets/s",
+      "type": "float",
+      "unit": "packets/second",
+      "formula": "bwd packets / (Flow Duration / 1,000,000)",
+      "edge_case": "0.0 if duration is 0 (placeholder)",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 7,
+      "name": "Flow IAT Mean",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "mean of gaps between consecutive packets (both directions)",
+      "edge_case": "0.0 if fewer than 2 packets",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 8,
+      "name": "Flow IAT Std",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "sample standard deviation (n-1) of those gaps",
+      "edge_case": "0.0 if fewer than 2 gaps",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 9,
+      "name": "Flow IAT Max",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "largest gap between consecutive packets",
+      "edge_case": "0.0 if fewer than 2 packets",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 10,
+      "name": "Flow IAT Min",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "smallest gap between consecutive packets",
+      "edge_case": "0.0 if fewer than 2 packets",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 11,
+      "name": "Fwd IAT Mean",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "mean gap between consecutive forward packets",
+      "edge_case": "0.0 if fewer than 2 forward packets",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 12,
+      "name": "Bwd IAT Mean",
+      "type": "float",
+      "unit": "microseconds",
+      "formula": "mean gap between consecutive backward packets",
+      "edge_case": "0.0 if fewer than 2 backward packets",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 13,
+      "name": "SYN Flag Count",
+      "type": "int",
+      "unit": "packets",
+      "formula": "number of packets (both directions) with the SYN flag set",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 14,
+      "name": "ACK Flag Count",
+      "type": "int",
+      "unit": "packets",
+      "formula": "number of packets (both directions) with the ACK flag set",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 15,
+      "name": "FIN Flag Count",
+      "type": "int",
+      "unit": "packets",
+      "formula": "number of packets (both directions) with the FIN flag set",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 16,
+      "name": "RST Flag Count",
+      "type": "int",
+      "unit": "packets",
+      "formula": "number of packets (both directions) with the RST flag set",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 17,
+      "name": "PSH Flag Count",
+      "type": "int",
+      "unit": "packets",
+      "formula": "number of packets (both directions) with the PSH flag set",
+      "edge_case": "none",
+      "dataset_compatibility": "not yet verified against CICIDS2017"
+    },
+    {
+      "position": 18,
+      "name": "Down/Up Ratio",
+      "type": "int",
+      "unit": "ratio (whole number)",
+      "formula": "floor(bwd packets / fwd packets), integer division",
+      "edge_case": "0 if fwd packets is 0",
+      "dataset_compatibility": "matches dataset formula: floor(bwd/fwd) in 100% of 2,830,743 rows (checked inside the CSV, not yet on the same flows)"
+    }
+  ],
+  "not_yet_included": {
+    "reason": "need payload_length from Role 1 and a verified definition; NOT model features until added",
+    "names": [
+      "Total Length of Fwd Packets",
+      "Total Length of Bwd Packets",
+      "Fwd Packet Length Mean",
+      "Bwd Packet Length Mean",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Flow Bytes/s"
+    ]
+  }
+}
