@@ -53,3 +53,10 @@ This check used **only the CSV itself**. It tests whether the dataset's numbers 
 **C. Data hygiene (for Role 3).** Column names have leading spaces. Column ` Fwd Header Length.1` duplicates `Fwd Header Length`. Label text for web attacks contains a broken character. NaN in `Flow Bytes/s`; Infinity in `Flow Packets/s` and `Flow Bytes/s`.
 
 **D. What this table cannot prove.** Row-by-row equality with CICFlowMeter needs the same flows from a PCAP. The MachineLearningCSV files have no IPs, ports (other than destination) or timestamps, so that comparison needs a CIC-IDS2017 PCAP and a CSV that carries flow identifiers. Ask Role 3 which they have.
+
+**E. Same-flow validation implementation.** `python -m ml.validate_extractor`
+supports the required identity-bearing comparison. The command requires Source
+IP, Destination IP, Source Port, Destination Port, Protocol, Timestamp, and
+matching dataset feature columns. It currently reports `no_same_flows_matched`
+until such data is supplied; the CSV-only values above remain formula checks,
+not same-flow CICFlowMeter proof.

@@ -61,6 +61,7 @@ data source and does not invent packet, flow, or model values.
 - [Compatibility table](docs/compatibility_table.md)
 - [Flow-definition note](docs/flow_definition_note.md)
 - [Detailed core model report](docs/model_report_core.md)
+- [Same-flow validation status](docs/extractor_validation.md)
 - [Role 3 results summary](docs/results.md)
 - [Machine-readable metrics](docs/metrics.json)
 - [Role 4 handoff](docs/role4_handoff.md)
@@ -352,6 +353,20 @@ names but materially different values if formulas or units differ.
 
 The table does not claim row-by-row extractor/CICFlowMeter equivalence until
 matching flows can be compared from a PCAP and flow identifiers.
+
+### Same-flow validation command
+
+Use an identity-bearing CSV that includes source/destination IP, source/destination
+port, protocol, timestamp, and flow features:
+
+```bash
+python -m ml.validate_extractor --pcap data/my_capture.pcapng --dataset data/matching_flows.csv
+```
+
+The command writes `docs/extractor_validation.json` and
+`docs/extractor_validation.md`. It fails clearly if the CSV lacks identity
+columns, timestamps, or if no matching capture flows are found. It does not
+infer identity or report a successful match from formula-only checks.
 
 ## Run Tests
 
