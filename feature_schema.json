@@ -3,6 +3,40 @@
   "status": "DRAFT for review by Role 3 (owner) and Role 2 (co-reviewer). Not frozen.",
   "owner": "Role 3 (proposed)",
   "time_unit": "microseconds",
+  "model_input": {
+    "feature_set": "core",
+    "features": [
+      "Flow Duration",
+      "Total Fwd Packets",
+      "Total Backward Packets",
+      "Flow Packets/s",
+      "Fwd Packets/s",
+      "Bwd Packets/s",
+      "Flow IAT Mean",
+      "Flow IAT Std",
+      "Flow IAT Max",
+      "Flow IAT Min",
+      "Fwd IAT Mean",
+      "Bwd IAT Mean",
+      "Down/Up Ratio"
+    ],
+    "excluded_pending_validation": [
+      "SYN Flag Count",
+      "ACK Flag Count",
+      "FIN Flag Count",
+      "RST Flag Count",
+      "PSH Flag Count",
+      "Total Length of Fwd Packets",
+      "Total Length of Bwd Packets",
+      "Fwd Packet Length Mean",
+      "Bwd Packet Length Mean",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Flow Bytes/s"
+    ],
+    "destination_port_decision": "Excluded from the default model. Although available in the dataset and packet records, its value may encode dataset-specific service/attack patterns; a separate generalization experiment is needed before inclusion.",
+    "notes": "Only the 13 core features are supported for model training and inference. TCP flag and size features remain out until Role 2 confirms comparability."
+  },
   "flow_definition": {
     "key": "(IP, port) endpoint pair + protocol, canonical so A->B and B->A are one flow",
     "forward_direction": "direction of the first packet seen in the flow",

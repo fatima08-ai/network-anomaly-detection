@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 
 from ml.preprocess import (
-    FEATURE_SETS,
     FEATURES,
     FLAG_FEATURES,
     SIZE_FEATURES,
@@ -67,19 +66,6 @@ def test_features_only_and_no_destination_port_by_default(tmp_path):
     assert not set(SIZE_FEATURES) & set(X.columns)
 
 
-def test_port_can_be_added_explicitly(tmp_path):
-    _make_mock_csv(tmp_path / "a.csv")
-    X, _, _ = prepare_dataset(tmp_path, features=FEATURE_SETS["core_port"])
-    assert "Destination Port" in X.columns
-
-
-def test_flag_feature_set_adds_the_five_flag_columns(tmp_path):
-    _make_mock_csv(tmp_path / "a.csv")
-    X, _, _ = prepare_dataset(tmp_path, features=FEATURE_SETS["core_flags"])
-    assert set(FLAG_FEATURES) <= set(X.columns)
-    assert len(X.columns) == 18
-
-
 def test_rows_with_negative_feature_value_are_dropped(tmp_path):
     df = _make_mock_csv(tmp_path / "a.csv", n=200)
     df.loc[50, "Flow IAT Min"] = -7.0                       # CICFlowMeter quirk
@@ -92,7 +78,7 @@ def test_rows_with_negative_feature_value_are_dropped(tmp_path):
 
 def test_binary_target_mapping(tmp_path):
     _make_mock_csv(tmp_path / "a.csv", labels=("BENIGN", "DDoS", "PortScan"))
-    X, y, attack_type = prepare_dataset(tmp_path)
+    _, y, attack_type = prepare_dataset(tmp_path)
 
     assert set(y.unique()) <= {0, 1}
     assert (y[attack_type == "BENIGN"] == 0).all()
@@ -123,7 +109,7 @@ def test_no_csv_files_raises(tmp_path):
 def test_split_is_stratified_and_has_no_row_overlap(tmp_path):
     _make_mock_csv(tmp_path / "a.csv", n=500, labels=("BENIGN", "DDoS", "PortScan"))
     X, y, t = prepare_dataset(tmp_path)
-    X_tr, X_te, y_tr, y_te, t_tr, t_te = split_data(X, y, t, test_size=0.2)
+    X_tr, X_te, _, _, t_tr, t_te = split_data(X, y, t, test_size=0.2)
 
     assert len(X_tr) + len(X_te) == len(X)
     # each attack type keeps roughly the same share in train and test
@@ -134,3 +120,19 @@ def test_split_is_stratified_and_has_no_row_overlap(tmp_path):
     tr = X_tr.assign(Label=t_tr.values)
     te = X_te.assign(Label=t_te.values)
     assert len(tr.merge(te, how="inner")) == 0
+
+
+def test_identical_feature_vectors_stay_in_one_split(tmp_path):
+    _make_mock_csv(tmp_path / "a.csv", n=200, labels=("BENIGN", "DDoS"))
+    X, y, attack_type = prepare_dataset(tmp_path)
+    X = pd.concat([X, X.iloc[[0]]], ignore_index=True)
+    y = pd.concat([y, pd.Series([1 - int(y.iloc[0])])], ignore_index=True)
+    attack_type = pd.concat(
+        [attack_type, pd.Series(["DDoS" if attack_type.iloc[0] == "BENIGN" else "BENIGN"])],
+        ignore_index=True,
+    )
+
+    X_train, X_test, _, _, _, _ = split_data(X, y, attack_type)
+    train_groups = set(pd.util.hash_pandas_object(X_train, index=False))
+    test_groups = set(pd.util.hash_pandas_object(X_test, index=False))
+    assert train_groups.isdisjoint(test_groups)

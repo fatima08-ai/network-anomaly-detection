@@ -8,9 +8,9 @@ import pandas as pd
 import pytest
 
 from ml.evaluate import evaluate
-from ml.preprocess import FEATURE_SETS, FEATURES, FLAG_FEATURES, SIZE_FEATURES
+from ml.preprocess import FEATURES, FLAG_FEATURES, SIZE_FEATURES
 from ml.train import train
-from ml.predict import PredictionSchemaError, predict
+from ml.predict import PredictionSchemaError, load_model_features, predict
 
 
 def _make_learnable_csv(path, n=600, seed=0):
@@ -50,6 +50,8 @@ def test_train_saves_bundle_with_expected_metadata(mock_dirs):
     assert bundle["feature_set"] == "core"
     assert bundle["class_names"] == {0: "BENIGN", 1: "ATTACK"}
     assert bundle["n_train"] > 0
+    assert bundle["class_weight"] == "balanced"
+    assert "identical feature vectors grouped" in bundle["split_strategy"]
     assert {"pipeline", "sklearn_version", "trained_at"} <= set(bundle)
 
 
@@ -83,11 +85,11 @@ def test_model_learns_the_mock_pattern_and_report_is_written(mock_dirs):
     assert len(metrics["confusion_matrix"]) == 2
 
 
-def test_other_feature_sets_train(mock_dirs):
+def test_unvalidated_feature_sets_are_rejected(mock_dirs):
     raw, models, _ = mock_dirs
     for name in ("core_flags", "core_port"):
-        bundle = joblib.load(train(name, raw_dir=raw, model_dir=models))
-        assert bundle["features"] == FEATURE_SETS[name]
+        with pytest.raises(ValueError, match="Unknown feature set"):
+            train(name, raw_dir=raw, model_dir=models)
 
 
 def test_unknown_feature_set_raises(mock_dirs):
@@ -103,7 +105,7 @@ def test_evaluate_without_trained_model_raises(mock_dirs):
 
 
 def test_predict_returns_contract_and_schema_validation(mock_dirs):
-    raw, models, docs = mock_dirs
+    raw, models, _ = mock_dirs
     train("core", raw_dir=raw, model_dir=models)
 
     flows = pd.DataFrame([{feature: 1.0 for feature in FEATURES}] * 2)
@@ -120,6 +122,25 @@ def test_predict_returns_contract_and_schema_validation(mock_dirs):
     assert predictions["threshold"].eq(0.5).all()
     assert predictions["status"].eq("ok").all()
     assert all(len(items) == 3 for items in predictions["top_features"])
+    assert load_model_features() == FEATURES
+
+    flows_with_infinity = flows.copy()
+    flows_with_infinity.loc[0, FEATURES[3]] = np.inf
+    infinity_predictions = predict(
+        flows_with_infinity,
+        feature_set="core",
+        model_path_value=models / "rf_core.joblib",
+    )
+    assert len(infinity_predictions) == 2
+
+    custom_threshold = predict(
+        flows,
+        feature_set="core",
+        model_path_value=models / "rf_core.joblib",
+        threshold=0.0,
+    )
+    assert custom_threshold["is_flagged"].all()
+    assert custom_threshold["predicted_label"].eq("ATTACK").all()
 
     identified_flows = flows.assign(flow_id=["flow-a", "flow-b"])
     identified_predictions = predict(

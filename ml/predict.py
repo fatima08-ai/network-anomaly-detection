@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Iterable
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from ml.preprocess import FEATURE_SETS
@@ -48,6 +49,25 @@ def load_feature_schema(path: str | Path = SCHEMA_PATH) -> list[str]:
 
     if names != list(dict.fromkeys(names)):
         raise PredictionSchemaError(f"{path} contains duplicate feature names")
+    return names
+
+
+def load_model_features(path: str | Path = SCHEMA_PATH) -> list[str]:
+    """Load model input names from the shared schema and verify schema order."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    model_input = data.get("model_input")
+    if not isinstance(model_input, dict):
+        raise PredictionSchemaError(f"{path} does not define model_input")
+    names = model_input.get("features")
+    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+        raise PredictionSchemaError(f"{path} has an invalid model_input.features list")
+
+    schema_features = load_feature_schema(path)
+    ordered_subset = [name for name in schema_features if name in names]
+    if names != ordered_subset:
+        raise PredictionSchemaError(
+            f"{path} model input features are not in extractor schema order"
+        )
     return names
 
 
@@ -128,36 +148,24 @@ def predict(
     pipeline = bundle["pipeline"]
     model_features = list(bundle["features"])
 
-    schema_features = load_feature_schema()
+    schema_model_features = load_model_features()
     if model_features != list(FEATURE_SETS[feature_set]):
         raise PredictionSchemaError(
             "saved model feature list does not match FEATURE_SETS "
             f"for {feature_set!r}: {model_features}"
         )
-    if feature_set in {"core", "core_flags"}:
-        if model_features != [
-            name for name in schema_features if name in model_features
-        ]:
-            raise PredictionSchemaError(
-                f"{feature_set} model features are not in feature_schema.json order"
-            )
-    else:
-        non_port_features = [
-            name for name in model_features if name != "Destination Port"
-        ]
-        unknown = [name for name in non_port_features if name not in schema_features]
-        if unknown:
-            raise PredictionSchemaError(
-                f"features missing from feature_schema.json: {unknown}"
-            )
+    if feature_set != "core" or model_features != schema_model_features:
+        raise PredictionSchemaError(
+            "saved model features do not match feature_schema.json model_input"
+        )
 
     validate_schema(flows, model_features, allow_flow_id=True)
-    X = flows.loc[:, model_features]
+    X = flows.loc[:, model_features].replace([np.inf, -np.inf], np.nan)
 
     attack_probability = pipeline.predict_proba(X)[:, 1]
-    attack_indices = pipeline.predict(X)
     class_names = bundle.get("class_names", {0: "BENIGN", 1: "ATTACK"})
     flagged = attack_probability >= threshold
+    predicted_indices = flagged.astype(int)
 
     forest = pipeline.named_steps["forest"]
     importances = pd.Series(
@@ -179,7 +187,7 @@ def predict(
 
     result = pd.DataFrame({
         "predicted_label": [
-            class_names.get(int(index), str(index)) for index in attack_indices
+            class_names.get(int(index), str(index)) for index in predicted_indices
         ],
         "model_score": [float(score) for score in attack_probability],
         "anomaly_score": [None] * len(X),

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold
 
 logger = logging.getLogger(__name__)
 
@@ -76,11 +76,7 @@ SIZE_FEATURES: list[str] = [
     "Flow Bytes/s",
 ]
 
-FEATURE_SETS: dict[str, list[str]] = {
-    "core": FEATURES,
-    "core_flags": FEATURES[:-1] + FLAG_FEATURES + FEATURES[-1:],
-    "core_port": ["Destination Port"] + FEATURES,
-}
+FEATURE_SETS: dict[str, list[str]] = {"core": FEATURES}
 
 # One fixed split so train.py and evaluate.py always see the same test rows.
 TEST_SIZE = 0.2
@@ -175,11 +171,26 @@ def split_data(
     in train and test. Returns:
         X_train, X_test, y_train, y_test, type_train, type_test
     """
-    return train_test_split(
-        X, y, attack_type,
-        test_size=test_size,
+    n_splits = round(1 / test_size)
+    if n_splits < 2 or not np.isclose(1 / n_splits, test_size):
+        raise ValueError("test_size must be the reciprocal of an integer for grouped splitting")
+
+    # Keep identical feature vectors together, even if they carry conflicting
+    # labels, so the same observation cannot appear in both partitions.
+    groups = pd.util.hash_pandas_object(X, index=False).to_numpy()
+    splitter = StratifiedGroupKFold(
+        n_splits=n_splits,
+        shuffle=True,
         random_state=random_state,
-        stratify=attack_type,
+    )
+    train_indices, test_indices = next(splitter.split(X, attack_type, groups))
+    return (
+        X.iloc[train_indices],
+        X.iloc[test_indices],
+        y.iloc[train_indices],
+        y.iloc[test_indices],
+        attack_type.iloc[train_indices],
+        attack_type.iloc[test_indices],
     )
 
 

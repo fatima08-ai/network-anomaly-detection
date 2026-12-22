@@ -60,3 +60,10 @@ IP, Destination IP, Source Port, Destination Port, Protocol, Timestamp, and
 matching dataset feature columns. It currently reports `no_same_flows_matched`
 until such data is supplied; the CSV-only values above remain formula checks,
 not same-flow CICFlowMeter proof.
+
+**F. Role 3's local inputs.** The locally available training files are
+`Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv` and
+`Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv`. Both have 79 columns
+and neither contains Source IP, Source Port, or Timestamp. The local
+`data/my_capture.pcapng` has not been identified as the matching CIC-IDS2017
+capture, so it is not evidence for a same-flow comparison.

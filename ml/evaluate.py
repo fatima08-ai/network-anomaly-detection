@@ -2,7 +2,6 @@
 
 Run from the repo root:
     python -m ml.evaluate                       # evaluates models/rf_core.joblib
-    python -m ml.evaluate --feature-set core_flags
 
 Prints and saves (docs/model_report_<feature-set>.md):
     - precision / recall / F1 per class
@@ -107,6 +106,7 @@ def evaluate(
         "",
         f"- Features ({len(features)}): " + ", ".join(f"`{f}`" for f in features),
         f"- Training rows: {bundle['n_train']:,}   Test rows: {len(X_test):,}",
+        f"- Split: {bundle['split_strategy']}   Class weight: {bundle['class_weight']}",
         f"- Trained: {bundle['trained_at']}   scikit-learn {bundle['sklearn_version']}",
         "",
         "## Precision / recall / F1 (test set)",
@@ -141,6 +141,9 @@ def evaluate(
         "- Test rows come from the same CIC-IDS2017 capture days as the training rows, "
         "so these scores show how well the model separates this dataset, not how it "
         "will behave on other networks.",
+        "- Identical feature vectors are grouped into one split partition. Near-identical "
+        "vectors are not guaranteed to be grouped, and cross-day generalization has not "
+        "been measured.",
         "- Only two attack types (DDoS, PortScan) are present; other attacks are untested.",
         "- Live flows come from our own extractor, whose numbers are not identical to "
         "CICFlowMeter's (see Role 2's compatibility table).",
@@ -158,7 +161,9 @@ def evaluate(
         "n_train": bundle["n_train"],
         "n_test": int(len(X_test)),
         "test_size": bundle["test_size"],
+        "split_strategy": bundle["split_strategy"],
         "split_seed": bundle["split_seed"],
+        "class_weight": bundle["class_weight"],
         "classes": ["BENIGN", "ATTACK"],
         "classification_report": report,
         "confusion_matrix": cm.tolist(),

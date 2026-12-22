@@ -2,12 +2,10 @@
 
 Run from the repo root:
     python -m ml.train                         # default: the 13 "core" features
-    python -m ml.train --feature-set core_flags
-    python -m ml.train --feature-set core_port
 
 What it does:
     1. preprocess the CSVs in data/raw (ml/preprocess.py)
-    2. stratified 80/20 train/test split (fixed seed, same one evaluate.py uses)
+    2. stratified grouped 80/20 split (identical feature vectors stay together)
     3. fit a Pipeline = [median imputer -> Random Forest] on the TRAIN rows only
     4. save pipeline + metadata to models/rf_<feature-set>.joblib
 
@@ -79,7 +77,7 @@ def train(
     features = FEATURE_SETS[feature_set]
 
     X, y, attack_type = prepare_dataset(raw_dir, features=features)
-    X_train, X_test, y_train, y_test, _, _ = split_data(X, y, attack_type)
+    X_train, X_test, y_train, _, _, _ = split_data(X, y, attack_type)
     logger.info("train rows: %d   test rows: %d   features: %d",
                 len(X_train), len(X_test), len(features))
 
@@ -96,7 +94,9 @@ def train(
         "class_names": CLASS_NAMES,
         "n_train": int(len(X_train)),
         "test_size": TEST_SIZE,
+        "split_strategy": "StratifiedGroupKFold; identical feature vectors grouped",
         "split_seed": SPLIT_SEED,
+        "class_weight": "balanced",
         "sklearn_version": sklearn.__version__,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

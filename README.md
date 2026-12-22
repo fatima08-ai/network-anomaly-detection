@@ -63,6 +63,7 @@ data source and does not invent packet, flow, or model values.
 - [Detailed core model report](docs/model_report_core.md)
 - [Same-flow validation status](docs/extractor_validation.md)
 - [Role 3 results summary](docs/results.md)
+- [Role 3 response to Role 2](docs/role3_handoff.md)
 - [Machine-readable metrics](docs/metrics.json)
 - [Role 4 handoff](docs/role4_handoff.md)
 - [Demo script](docs/demo_script.md)
@@ -160,15 +161,19 @@ python -m streamlit run dashboard/app.py
 
 The dashboard opens at `http://localhost:8501`. It uses the bundled sample
 packet data initially and allows uploading another packet CSV with the
-documented packet-record format.
+documented packet-record format. The current dashboard displays packet and flow
+analysis; model predictions are available through the CLI below but are not yet
+connected to the dashboard.
 
-Every dashboard value comes from loaded packet/flow data or the model. Source
-metadata and empty states are displayed explicitly.
+Displayed packet and flow values come from the loaded data. Source metadata and
+empty states are displayed explicitly.
 
 ## Dataset Setup
 
 Place CIC-IDS2017 CSV files in `data/raw/`. The preprocessing module loads every
-`.csv` file in that directory and combines them.
+`.csv` file in that directory and combines them. The current local set is
+`Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv` and
+`Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv`.
 
 The raw data requires columns including `Label`, `Flow Duration`, and the
 selected feature names. Exact model features are defined in
@@ -197,10 +202,12 @@ The preprocessing pipeline:
 4. Removes negative selected-feature values
 5. Removes duplicate rows
 6. Maps `BENIGN` to class `0` and attacks to class `1`
-7. Uses a stratified 80/20 split with seed `42`
+7. Uses a stratified grouped 80/20 split with seed `42`, grouping identical
+   feature vectors so they cannot cross between train and test
 
-Median imputation is learned from training rows only and stored inside the
-scikit-learn pipeline.
+Infinite values are converted to `NaN` before preprocessing. Median imputation
+is learned from training rows only and stored inside the scikit-learn pipeline;
+the same saved imputer handles missing values during prediction.
 
 ## Read a Packet Capture
 
@@ -252,35 +259,22 @@ The default model uses 13 core features:
 python -m ml.train
 ```
 
-Available feature sets:
-
-| Name | Feature configuration |
-|---|---|
-| `core` | 13 core flow features |
-| `core_flags` | Core features plus five TCP flag fields |
-| `core_port` | Core features plus destination port |
-
-Flag fields and destination port are experimental and are not assumptions
-about CICFlowMeter behavior.
-
-```bash
-python -m ml.train --feature-set core_flags
-python -m ml.train --feature-set core_port
-```
+The only supported model feature set is `core`, containing the 13 features
+specified in `feature_schema.json`. Experimental flags, packet-size features,
+and destination port are deliberately excluded pending compatibility
+verification.
 
 The fitted imputer and Random Forest pipeline are saved together in
-`models/rf_<feature-set>.joblib`.
+`models/rf_core.joblib`.
+The classifier uses `class_weight="balanced"` to account for class-count
+imbalance. The split protects against identical feature-vector leakage; it does
+not guarantee removal of near-identical records or measure cross-day
+generalization.
 
 ## Evaluate a Model
 
 ```bash
 python -m ml.evaluate
-```
-
-For another feature set:
-
-```bash
-python -m ml.evaluate --feature-set core_flags
 ```
 
 Evaluation outputs precision, recall, F1, confusion matrix, ROC AUC,
@@ -289,19 +283,19 @@ machine-readable metrics.
 
 ## Included Core Model Results
 
-The included model was evaluated on 56,753 held-out rows:
+The included model was evaluated on 56,754 held-out rows:
 
 | Metric | Result |
 |---|---:|
-| Accuracy | 99.66% |
-| BENIGN precision | 99.65% |
-| BENIGN recall | 99.72% |
-| ATTACK precision | 99.66% |
-| ATTACK recall | 99.58% |
-| ROC AUC | 99.99% |
-| Benign false-positive rate | 0.2824% |
-| DDoS detection rate | 99.79% |
-| PortScan detection rate | 84.20% |
+| Accuracy | 99.70% |
+| BENIGN precision | 99.72% |
+| BENIGN recall | 99.73% |
+| ATTACK precision | 99.68% |
+| ATTACK recall | 99.67% |
+| ROC AUC | 99.98% |
+| Benign false-positive rate | 0.2694% |
+| DDoS detection rate | 99.82% |
+| PortScan detection rate | 89.08% |
 
 See [the detailed model report](docs/model_report_core.md). These metrics apply
 to the supplied CIC-IDS2017 data and are not a guarantee of performance on
@@ -315,12 +309,6 @@ preserved in the output:
 
 ```bash
 python -m ml.predict --input data/flows.csv --output data/predictions.csv
-```
-
-Predict with another trained feature set:
-
-```bash
-python -m ml.predict --input data/flows.csv --feature-set core_flags
 ```
 
 Change the cutoff from the default `0.5`:

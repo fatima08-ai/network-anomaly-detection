@@ -1,6 +1,6 @@
 {
   "model_name": "RandomForestClassifier",
-  "model_version": "2026-12-22T18:37:24+00:00",
+  "model_version": "2026-12-22T19:43:30+00:00",
   "feature_set": "core",
   "features": [
     "Flow Duration",
@@ -17,88 +17,90 @@
     "Bwd IAT Mean",
     "Down/Up Ratio"
   ],
-  "n_train": 227012,
-  "n_test": 56753,
+  "n_train": 227011,
+  "n_test": 56754,
   "test_size": 0.2,
+  "split_strategy": "StratifiedGroupKFold; identical feature vectors grouped",
   "split_seed": 42,
+  "class_weight": "balanced",
   "classes": [
     "BENIGN",
     "ATTACK"
   ],
   "classification_report": {
     "BENIGN": {
-      "precision": 0.9964965776754144,
-      "recall": 0.9971758748295787,
-      "f1-score": 0.9968361105252056,
-      "support": 30806.0
+      "precision": 0.9972410659222954,
+      "recall": 0.9973058071217581,
+      "f1-score": 0.9972734354713062,
+      "support": 30807.0
     },
     "ATTACK": {
-      "precision": 0.9966442953020134,
-      "recall": 0.9958376690946931,
-      "f1-score": 0.9962408189231392,
+      "precision": 0.9968009250337252,
+      "recall": 0.9967240914171195,
+      "f1-score": 0.9967625067447776,
       "support": 25947.0
     },
-    "accuracy": 0.9965640582876676,
+    "accuracy": 0.9970398562215879,
     "macro avg": {
-      "precision": 0.9965704364887139,
-      "recall": 0.9965067719621359,
-      "f1-score": 0.9965384647241724,
-      "support": 56753.0
+      "precision": 0.9970209954780103,
+      "recall": 0.9970149492694388,
+      "f1-score": 0.9970179711080419,
+      "support": 56754.0
     },
     "weighted avg": {
-      "precision": 0.9965641129468074,
-      "recall": 0.9965640582876676,
-      "f1-score": 0.9965639481514312,
-      "support": 56753.0
+      "precision": 0.9970398407111081,
+      "recall": 0.9970398562215879,
+      "f1-score": 0.997039847219073,
+      "support": 56754.0
     }
   },
   "confusion_matrix": [
     [
-      30719,
-      87
+      30724,
+      83
     ],
     [
-      108,
-      25839
+      85,
+      25862
     ]
   ],
-  "roc_auc": 0.9998583927147514,
+  "roc_auc": 0.9998362993354436,
   "threshold": 0.5,
   "per_original_label": [
     {
       "type": "BENIGN",
-      "test_rows": 30806,
+      "test_rows": 30807,
       "metric": "false-positive rate",
-      "value": 0.0028241251704213466
+      "value": 0.002694192878241958
     },
     {
       "type": "DDoS",
       "test_rows": 25599,
       "metric": "detection rate",
-      "value": 0.9979296066252588
+      "value": 0.9981639907808899
     },
     {
       "type": "PortScan",
       "test_rows": 348,
       "metric": "detection rate",
-      "value": 0.8419540229885057
+      "value": 0.8908045977011494
     }
   ],
   "feature_importances": {
-    "Total Fwd Packets": 0.18505255769740947,
-    "Fwd IAT Mean": 0.1610423113612164,
-    "Total Backward Packets": 0.14801251458964065,
-    "Bwd IAT Mean": 0.12701898760783276,
-    "Bwd Packets/s": 0.10590129722531591,
-    "Flow IAT Std": 0.05589679360984946,
-    "Flow IAT Max": 0.05039309172316393,
-    "Flow Duration": 0.04371946449845418,
-    "Down/Up Ratio": 0.03307321459546493,
-    "Flow IAT Mean": 0.02566157897241923,
-    "Fwd Packets/s": 0.022233130180921,
-    "Flow IAT Min": 0.021861595894803198,
-    "Flow Packets/s": 0.02013346204350889
+    "Total Fwd Packets": 0.1991175568224077,
+    "Fwd IAT Mean": 0.16051154331050213,
+    "Total Backward Packets": 0.14163319362340632,
+    "Bwd IAT Mean": 0.12046580536742064,
+    "Bwd Packets/s": 0.0973566026280654,
+    "Flow IAT Std": 0.060283118182914375,
+    "Flow IAT Max": 0.05067624927816529,
+    "Down/Up Ratio": 0.04150698161332528,
+    "Flow Duration": 0.03733038381305371,
+    "Fwd Packets/s": 0.02587020879571495,
+    "Flow IAT Min": 0.024200717381949146,
+    "Flow IAT Mean": 0.023914193688832186,
+    "Flow Packets/s": 0.017133445494242904
   },
   "sklearn_version": "1.9.1",
-  "trained_at": "2026-12-22T18:37:24+00:00"
+  "trained_at": "2026-12-22T19:43:30+00:00"
 }
