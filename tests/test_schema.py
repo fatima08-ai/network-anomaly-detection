@@ -4,7 +4,12 @@ import pandas as pd
 import pytest
 
 from traffic_analysis.flow_extractor import build_flows, compute_features
-from traffic_analysis.schema import DEFAULT_SCHEMA_PATH, load_feature_names, select_model_features
+from traffic_analysis.schema import (
+    DEFAULT_SCHEMA_PATH,
+    load_feature_names,
+    load_model_feature_names,
+    select_model_features,
+)
 
 
 def pkt(t, s, d, sp, dp, flags=None, proto="TCP"):
@@ -33,9 +38,28 @@ def test_every_feature_has_type_unit_and_formula():
             assert item["unit"] and item["formula"]
 
 
-def test_extractor_output_matches_schema_names_and_order():
+def test_extractor_output_matches_model_features_names_and_order():
     selected = select_model_features(make_features())
-    assert list(selected.columns) == load_feature_names()
+    assert list(selected.columns) == load_model_feature_names()
+    assert len(selected.columns) == 13
+
+
+def test_model_features_exclude_flags_and_size_features():
+    names = load_model_feature_names()
+    for excluded in ["SYN Flag Count", "ACK Flag Count", "FIN Flag Count", "RST Flag Count",
+                     "PSH Flag Count", "Flow Bytes/s", "Packet Length Mean"]:
+        assert excluded not in names
+
+
+def test_model_features_are_a_subset_of_extractor_schema_in_the_same_order():
+    all_names = load_feature_names()
+    model_names = load_model_feature_names()
+    assert model_names == [n for n in all_names if n in set(model_names)]
+
+
+def test_extractor_selection_matches_role3_predict_schema():
+    predict = pytest.importorskip("ml.predict")
+    assert load_model_feature_names() == predict.load_model_features()
 
 
 def test_missing_feature_column_raises_clear_error():
