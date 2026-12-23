@@ -13,7 +13,6 @@ def flows_from(rows, **kwargs):
     return build_flows(pd.DataFrame(rows), **kwargs)
 
 
-# A hand-checked TCP conversation: 6 packets, 1.0 second, A->B 4 packets, B->A 2 packets
 TCP_CONVERSATION = [
     pkt(0.0, "A", "B", 5000, 80, "S"),
     pkt(0.1, "B", "A", 80, 5000, "SA"),
@@ -148,7 +147,7 @@ def test_rate_features_match_hand_calculation():
     assert f["Flow Packets/s"] == 6.0
     assert f["Fwd Packets/s"] == 4.0
     assert f["Bwd Packets/s"] == 2.0
-    assert f["Down/Up Ratio"] == 0  # dataset uses floor(bwd/fwd): floor(2/4) = 0
+    assert f["Down/Up Ratio"] == 0
 
 
 def test_iat_features_match_hand_calculation():

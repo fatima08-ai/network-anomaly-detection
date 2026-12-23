@@ -65,7 +65,6 @@ def evaluate(
     tn, fp, fn, tp = cm.ravel()
     auc = roc_auc_score(y_test, proba)
 
-    # Per original label: attacks -> detection rate (recall); benign -> false-positive rate
     rows = []
     for t in sorted(type_test.unique()):
         mask = (type_test == t).to_numpy()
@@ -84,7 +83,6 @@ def evaluate(
         .sort_values(ascending=False)
     )
 
-    # ---- print ----
     print(f"\nModel: {path}   (feature set: {feature_set}, {len(features)} features)")
     print(f"Test rows: {len(X_test):,}\n")
     print(report_text)
@@ -97,7 +95,6 @@ def evaluate(
     print("\nFeature importances (top 10):")
     print(importances.head(10).round(4).to_string())
 
-    # ---- markdown report ----
     report_dir = Path(report_dir)
     report_dir.mkdir(parents=True, exist_ok=True)
     md = report_dir / f"model_report_{feature_set}.md"

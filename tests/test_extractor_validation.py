@@ -3,6 +3,7 @@ import pytest
 
 from ml.validate_extractor import (
     ValidationInputError,
+    _restrict_dataset_to_capture_time,
     normalize_dataset_for_matching,
     validate_flows,
 )
@@ -28,6 +29,24 @@ def packet(timestamp, src_ip="10.0.0.1", dst_ip="10.0.0.2",
 def test_normalizer_requires_identity_columns():
     with pytest.raises(ValidationInputError, match="missing identity columns"):
         normalize_dataset_for_matching(pd.DataFrame({"Destination Port": [80]}))
+
+
+def test_time_window_filter_uses_capture_bounds_and_tolerance():
+    dataset = pd.DataFrame({
+        "Source IP": ["10.0.0.1"] * 4,
+        "Destination IP": ["10.0.0.2"] * 4,
+        "Source Port": [5000] * 4,
+        "Destination Port": [80] * 4,
+        "Protocol": [6] * 4,
+        "Timestamp": [39.0, 40.0, 260.0, 261.0],
+    })
+    packet_flows = pd.DataFrame({"start_time": [100.0, 200.0]})
+
+    filtered = _restrict_dataset_to_capture_time(
+        dataset, packet_flows, timestamp_tolerance_s=60.0
+    )
+
+    assert filtered.index.tolist() == [1, 2]
 
 
 def test_same_flow_features_match_for_synthetic_identity_bearing_csv():

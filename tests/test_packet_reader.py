@@ -124,7 +124,7 @@ def test_icmp_error_does_not_report_quoted_ports(tmp_path):
     rec = _roundtrip(pkt, tmp_path)
 
     assert rec["protocol"] == "ICMP"
-    assert rec["src_ip"] == "10.0.0.2"  # outer header, not the quoted one
+    assert rec["src_ip"] == "10.0.0.2"
     assert rec["src_port"] is None
     assert rec["dst_port"] is None
 

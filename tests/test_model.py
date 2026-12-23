@@ -26,7 +26,7 @@ def _make_learnable_csv(path, n=600, seed=0):
     data["Destination Port"] = rng.integers(1, 65535, n)
     data["Label"] = label
     df = pd.DataFrame(data)
-    df.loc[0, "Flow Packets/s"] = np.inf          # zero-duration artefact
+    df.loc[0, "Flow Packets/s"] = np.inf
     df.loc[1, "Flow Packets/s"] = np.nan
     df = df.rename(columns={"Label": " Label", "Flow Duration": " Flow Duration"})
     df.to_csv(path, index=False)
@@ -60,7 +60,7 @@ def test_saved_pipeline_predicts_and_fills_nan(mock_dirs):
     bundle = joblib.load(train("core", raw_dir=raw, model_dir=models))
 
     new_flows = pd.DataFrame([{f: 1.0 for f in bundle["features"]}] * 3)
-    new_flows.loc[0, "Flow Packets/s"] = np.nan   # imputer must handle this
+    new_flows.loc[0, "Flow Packets/s"] = np.nan
     preds = bundle["pipeline"].predict(new_flows[bundle["features"]])
     assert len(preds) == 3
     assert set(preds) <= {0, 1}

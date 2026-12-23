@@ -4,7 +4,6 @@ import pandas as pd
 from traffic_analysis.flow_key import make_flow_key
 from traffic_analysis.packet_parser import decode_tcp_flags
 
-# Settings (proposal, to be confirmed with the team and the dataset)
 IDLE_TIMEOUT_S = 60
 ACTIVE_TIMEOUT_S = 120
 
@@ -72,7 +71,6 @@ def build_flows(packets_df, idle_timeout_s=IDLE_TIMEOUT_S, active_timeout_s=ACTI
         f = open_flows.get(key)
 
         if f is not None and f["fin_done"]:
-            # Both sides sent FIN. Only a final plain ACK or a RST still belongs to this flow.
             flags = decode_tcp_flags(r.tcp_flags)
             is_final_ack = flags["ack"] and not (flags["syn"] or flags["fin"] or flags["rst"])
             if is_final_ack or flags["rst"]:
@@ -133,7 +131,6 @@ def _mean(gaps):
 
 
 def _std(gaps):
-    # Sample standard deviation (n-1). To be verified against the dataset.
     return float(gaps.std(ddof=1)) if len(gaps) > 1 else 0.0
 
 

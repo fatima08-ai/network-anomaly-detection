@@ -29,7 +29,7 @@ The supplied training subset represents DDoS and PortScan traffic.
 | Schema-validated prediction interface | Implemented |
 | Streamlit dashboard | Implemented |
 | Live capture orchestration | Optional / not yet implemented |
-| Same-flow extractor-versus-CICFlowMeter validation | Not yet possible with the supplied CSV-only identities |
+| Same-flow extractor-versus-CICFlowMeter validation | Bounded 50,000-packet smoke test run; full capture not validated |
 
 ## How the Project Works
 
@@ -339,8 +339,9 @@ names but materially different values if formulas or units differ.
 - Data-hygiene observations
 - Remaining verification work
 
-The table does not claim row-by-row extractor/CICFlowMeter equivalence until
-matching flows can be compared from a PCAP and flow identifiers.
+The compatibility table records formula-level checks on the training CSVs.
+The separate same-flow report covers only the first 50,000 packets of the
+supplied capture; it is not full-capture equivalence evidence.
 
 ### Same-flow validation command
 
@@ -352,9 +353,22 @@ python -m ml.validate_extractor --pcap data/my_capture.pcapng --dataset data/mat
 ```
 
 The command writes `docs/extractor_validation.json` and
-`docs/extractor_validation.md`. It fails clearly if the CSV lacks identity
-columns, timestamps, or if no matching capture flows are found. It does not
-infer identity or report a successful match from formula-only checks.
+`docs/extractor_validation.md`. It rejects CSVs missing identity columns or
+timestamps and reports `no_same_flows_matched` when no flows can be joined. It
+does not infer identity or report a successful match from formula-only checks.
+
+Large captures are streamed without retaining individual packets in memory.
+The validator uses `tshark` when available (including the standard Windows
+Wireshark installation path), applying a display filter and extracting only
+flow identity, timestamps, and TCP flags. If `tshark` is unavailable, it falls
+back to Scapy's raw capture reader and parses packet headers directly. Progress
+is printed every 500,000 selected packets. Use `--max-packets N` only for a
+bounded smoke test; such a report is not validation of the complete capture.
+The validator scopes the CSV rows to the observed capture time range (plus the
+timestamp tolerance), so a packet-limited run does not count unrelated
+full-day rows as unmatched.
+Runtime depends on capture size, packet count, storage, and hardware; no
+three-minute completion guarantee is made.
 
 ## Run Tests
 

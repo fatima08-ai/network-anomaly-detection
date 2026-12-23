@@ -52,7 +52,7 @@ def build_pipeline(random_state: int = SPLIT_SEED) -> Pipeline:
                 "forest",
                 RandomForestClassifier(
                     n_estimators=100,
-                    min_samples_leaf=5,      # keeps trees (and the saved file) small
+                    min_samples_leaf=5,
                     class_weight="balanced",
                     n_jobs=-1,
                     random_state=random_state,
@@ -88,7 +88,7 @@ def train(
 
     bundle = {
         "pipeline": pipeline,
-        "features": list(features),            # exact names AND order used for training
+        "features": list(features),
         "feature_set": feature_set,
         "model_name": "RandomForestClassifier",
         "class_names": CLASS_NAMES,

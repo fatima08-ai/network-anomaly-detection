@@ -11,7 +11,7 @@ FLAG_LETTERS = {
 def decode_tcp_flags(flags):
     """Turn a flag string like 'PA' into counts: {'syn': 0, 'ack': 1, ...}"""
     result = {name: 0 for name in FLAG_LETTERS.values()}
-    if not isinstance(flags, str):      # empty / NaN (UDP, ICMP)
+    if not isinstance(flags, str):
         return result
     for letter in flags.upper():
         if letter in FLAG_LETTERS:

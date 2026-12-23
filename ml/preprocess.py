@@ -33,11 +33,6 @@ RAW_DIR = Path("data/raw")
 LABEL_COL = "Label"
 BENIGN_LABEL = "BENIGN"
 
-# ---------------------------------------------------------------------------
-# Feature sets (names are the exact CIC-IDS2017 column names, spaces stripped).
-#
-# CORE = features Role 2's extractor can compute AND whose unit/formula agree
-# with the dataset (see Role 2's compatibility_table.md). Time unit: microseconds.
 FEATURES: list[str] = [
     "Flow Duration",
     "Total Fwd Packets",
@@ -54,9 +49,6 @@ FEATURES: list[str] = [
     "Down/Up Ratio",
 ]
 
-# In the dataset these are 0/1 in every row; Role 2's extractor counts packets.
-# Not comparable yet, so they are NOT in the default model (see compatibility
-# table, note A). Kept here for the "with flags" experiment.
 FLAG_FEATURES: list[str] = [
     "SYN Flag Count",
     "ACK Flag Count",
@@ -65,7 +57,6 @@ FLAG_FEATURES: list[str] = [
     "PSH Flag Count",
 ]
 
-# Need a payload_length field from Role 1 before Role 2 can compute them.
 SIZE_FEATURES: list[str] = [
     "Total Length of Fwd Packets",
     "Total Length of Bwd Packets",
@@ -78,7 +69,6 @@ SIZE_FEATURES: list[str] = [
 
 FEATURE_SETS: dict[str, list[str]] = {"core": FEATURES}
 
-# One fixed split so train.py and evaluate.py always see the same test rows.
 TEST_SIZE = 0.2
 SPLIT_SEED = 42
 
@@ -140,9 +130,6 @@ def prepare_dataset(
 
     df = df[features + [LABEL_COL]]
 
-    # CICFlowMeter quirk: some flows have negative times. None of our features
-    # can legitimately be negative, and Role 2's extractor never produces
-    # negatives, so these rows are errors.
     negative = (df[features] < 0).any(axis=1)
     if negative.any():
         logger.info("dropped %d rows with a negative value in a feature", int(negative.sum()))
@@ -175,8 +162,6 @@ def split_data(
     if n_splits < 2 or not np.isclose(1 / n_splits, test_size):
         raise ValueError("test_size must be the reciprocal of an integer for grouped splitting")
 
-    # Keep identical feature vectors together, even if they carry conflicting
-    # labels, so the same observation cannot appear in both partitions.
     groups = pd.util.hash_pandas_object(X, index=False).to_numpy()
     splitter = StratifiedGroupKFold(
         n_splits=n_splits,

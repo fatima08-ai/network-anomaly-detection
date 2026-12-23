@@ -81,8 +81,6 @@ def packet_to_record(pkt) -> PacketRecord:
     record["payload_length"] = _payload_length(pkt)
     record["protocol"] = "OTHER"
 
-    # --- Network layer (IP addressing) -------------------------------------
-    # pkt[IP] returns the FIRST (outermost) IP header, which is the one we want.
     if pkt.haslayer(IP):
         record["src_ip"] = pkt[IP].src
         record["dst_ip"] = pkt[IP].dst
@@ -90,11 +88,6 @@ def packet_to_record(pkt) -> PacketRecord:
         record["src_ip"] = pkt[IPv6].src
         record["dst_ip"] = pkt[IPv6].dst
 
-    # --- Transport layer ---------------------------------------------------
-    # ICMP is checked FIRST on purpose. ICMP error messages (e.g. "port
-    # unreachable") quote the headers of the packet that caused the error, so
-    # haslayer(TCP)/haslayer(UDP) would be True and we would wrongly report the
-    # quoted packet's ports as this packet's ports.
     if pkt.haslayer(ICMP):
         record["protocol"] = "ICMP"
     elif pkt.haslayer(TCP):
@@ -109,7 +102,6 @@ def packet_to_record(pkt) -> PacketRecord:
         record["src_port"] = int(udp.sport)
         record["dst_port"] = int(udp.dport)
 
-    # --- Application layer: DNS (only over UDP; DNS-over-TCP is not handled) --
     if record["protocol"] == "UDP" and pkt.haslayer(DNS) and pkt.haslayer(DNSQR):
         qname = pkt[DNSQR].qname
         if isinstance(qname, bytes):
@@ -144,7 +136,7 @@ def read_pcap(path: str | Path, max_packets: Optional[int] = None) -> list[Packe
                 for pkt in reader:
                     try:
                         records.append(packet_to_record(pkt))
-                    except Exception as exc:  # one bad packet must not kill the run
+                    except Exception as exc:
                         skipped += 1
                         logger.warning("Skipping unparseable packet: %s", exc)
                     if max_packets is not None and len(records) >= max_packets:

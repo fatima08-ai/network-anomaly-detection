@@ -1,0 +1,85 @@
+{
+  "status": "completed",
+  "capture_packet_limit": 50000,
+  "dataset_rows_checked": 3268,
+  "matched_flows": 21,
+  "unmatched_flows": 3247,
+  "feature_counts": {
+    "Flow Duration": {
+      "match": 3,
+      "differs": 18,
+      "not_available": 0
+    },
+    "Total Fwd Packets": {
+      "match": 12,
+      "differs": 9,
+      "not_available": 0
+    },
+    "Total Backward Packets": {
+      "match": 16,
+      "differs": 5,
+      "not_available": 0
+    },
+    "Flow Packets/s": {
+      "match": 2,
+      "differs": 19,
+      "not_available": 0
+    },
+    "Fwd Packets/s": {
+      "match": 3,
+      "differs": 18,
+      "not_available": 0
+    },
+    "Bwd Packets/s": {
+      "match": 7,
+      "differs": 14,
+      "not_available": 0
+    },
+    "Flow IAT Mean": {
+      "match": 2,
+      "differs": 19,
+      "not_available": 0
+    },
+    "Flow IAT Std": {
+      "match": 6,
+      "differs": 15,
+      "not_available": 0
+    },
+    "Flow IAT Max": {
+      "match": 3,
+      "differs": 18,
+      "not_available": 0
+    },
+    "Flow IAT Min": {
+      "match": 11,
+      "differs": 10,
+      "not_available": 0
+    },
+    "Fwd IAT Mean": {
+      "match": 8,
+      "differs": 13,
+      "not_available": 0
+    },
+    "Bwd IAT Mean": {
+      "match": 13,
+      "differs": 8,
+      "not_available": 0
+    },
+    "Down/Up Ratio": {
+      "match": 21,
+      "differs": 0,
+      "not_available": 0
+    }
+  },
+  "match_percentage": 39.1941391941392,
+  "timestamp_tolerance_s": 60.0,
+  "relative_tolerance": 0.01,
+  "absolute_tolerance": 1.0,
+  "comparisons": [],
+  "comparisons_included": false,
+  "capture_backend": "tshark",
+  "capture_elapsed_seconds": 1.6777909999982512,
+  "capture_packets_processed": 49019,
+  "dataset_rows_available": 191033,
+  "dataset_rows_in_capture_window": 3268
+}

@@ -58,7 +58,6 @@ def make_flows(packets):
     return compute_features(build_flows(packets))
 
 
-# ---------- Sidebar: choose data ----------
 st.sidebar.header("Data source")
 uploaded = st.sidebar.file_uploader("Packet CSV (Role 1 format)", type="csv")
 try:
@@ -76,7 +75,6 @@ except (FileNotFoundError, pd.errors.EmptyDataError):
     )
     st.stop()
 
-# ---------- Title and source badge ----------
 st.title("Network Traffic Analysis")
 badge = "SAMPLE DATA" if is_sample else "UPLOADED DATA"
 st.info(
@@ -84,7 +82,6 @@ st.info(
     "Not a live capture. No model predictions are loaded yet."
 )
 
-# ---------- Safety checks ----------
 missing = [c for c in REQUIRED_COLUMNS if c not in packets.columns]
 if missing:
     st.error(f"The file is missing required column(s): {missing}")
@@ -100,7 +97,6 @@ for w in stats["warnings"]:
 
 tab_overview, tab_packets, tab_flows = st.tabs(["Overview", "Packets", "Flows"])
 
-# ---------- Overview ----------
 with tab_overview:
     c1, c2, c3 = st.columns(3)
     c1.metric("Packets", f"{stats['total_packets']:,}")
@@ -141,7 +137,6 @@ with tab_overview:
             "- This page shows analysis of captured data only. Nothing here proves an attack."
         )
 
-# ---------- Packets ----------
 with tab_packets:
     protos = sorted(packets["protocol"].dropna().unique())
     chosen = st.multiselect("Protocol", protos, default=protos, key="pk_proto")
@@ -158,7 +153,6 @@ with tab_packets:
     st.caption(f"{len(view):,} packets match. Showing the first {MAX_ROWS}.")
     st.dataframe(view.head(MAX_ROWS), width="stretch", hide_index=True)
 
-# ---------- Flows ----------
 with tab_flows:
     protos = sorted(flows["protocol"].dropna().unique())
     chosen = st.multiselect("Protocol", protos, default=protos, key="fl_proto")

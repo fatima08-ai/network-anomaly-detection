@@ -22,7 +22,7 @@ def read_csv_safely(path: Path) -> pd.DataFrame:
         df = pd.read_csv(path, low_memory=False)
     except UnicodeDecodeError:
         df = pd.read_csv(path, encoding="latin-1", low_memory=False)
-    df.columns = df.columns.str.strip()  # several headers start with a space
+    df.columns = df.columns.str.strip()
     df["source_file"] = path.name
     return df
 

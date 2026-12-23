@@ -52,18 +52,22 @@ This check used **only the CSV itself**. It tests whether the dataset's numbers 
 
 **C. Data hygiene (for Role 3).** Column names have leading spaces. Column ` Fwd Header Length.1` duplicates `Fwd Header Length`. Label text for web attacks contains a broken character. NaN in `Flow Bytes/s`; Infinity in `Flow Packets/s` and `Flow Bytes/s`.
 
-**D. What this table cannot prove.** Row-by-row equality with CICFlowMeter needs the same flows from a PCAP. The MachineLearningCSV files have no IPs, ports (other than destination) or timestamps, so that comparison needs a CIC-IDS2017 PCAP and a CSV that carries flow identifiers. Ask Role 3 which they have.
+**D. What this table cannot prove.** The formula checks above use `MachineLearningCSV.zip`, whose files lack source IP, source port, and timestamp. Separately, `GeneratedLabelledFlows.zip` and `Friday-WorkingHours.pcap` were supplied for a bounded comparison. That smoke test does not establish full-capture equivalence.
 
 **E. Same-flow validation implementation.** `python -m ml.validate_extractor`
-supports the required identity-bearing comparison. The command requires Source
-IP, Destination IP, Source Port, Destination Port, Protocol, Timestamp, and
-matching dataset feature columns. It currently reports `no_same_flows_matched`
-until such data is supplied; the CSV-only values above remain formula checks,
-not same-flow CICFlowMeter proof.
+supports the required identity-bearing comparison. A 50,000-packet smoke test
+using the Friday morning CSV selected 49,019 packets in 1.68 seconds and
+checked 3,268 rows in the observed capture-time window. It found 21 candidate
+matches at a 60-second tolerance. Down/Up Ratio matched 21/21; Flow Duration
+matched 3/21, and most other feature values differed. Minute-rounded timestamps
+can make matches ambiguous, so this is preliminary sample evidence; the full
+capture was not processed. The CSV-only values above remain formula checks,
+not full same-flow CICFlowMeter proof.
 
 **F. Role 3's local inputs.** The locally available training files are
 `Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv` and
 `Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv`. Both have 79 columns
-and neither contains Source IP, Source Port, or Timestamp. The local
-`data/my_capture.pcapng` has not been identified as the matching CIC-IDS2017
-capture, so it is not evidence for a same-flow comparison.
+and neither contains Source IP, Source Port, or Timestamp. The separately
+supplied `GeneratedLabelledFlows.zip` has identity-bearing Friday CSVs, and
+`Friday-WorkingHours.pcap` was used for the bounded comparison above. The
+local `data/my_capture.pcapng` remains unverified and was not used.
